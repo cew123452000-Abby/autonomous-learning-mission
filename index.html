@@ -1,0 +1,1584 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>科技輔助自主學習｜自主學習闖關任務</title>
+  <style>
+    :root {
+      --green-900: #164a3a;
+      --green-700: #24745a;
+      --green-600: #2f8f67;
+      --green-500: #42b883;
+      --green-100: #e8f7ee;
+      --mint: #f5fbf7;
+      --cream: #fffdf5;
+      --yellow: #f5c542;
+      --blue: #3b82f6;
+      --rose: #ef767a;
+      --ink: #20312a;
+      --muted: #63756d;
+      --line: #d7e8de;
+      --shadow: 0 18px 45px rgba(25, 94, 68, 0.14);
+      --radius: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top left, rgba(66, 184, 131, 0.18), transparent 32rem),
+        linear-gradient(180deg, #f5fbf7 0%, #eef8f1 50%, #f9fcfa 100%);
+      min-height: 100vh;
+    }
+
+    button,
+    input {
+      font: inherit;
+    }
+
+    button {
+      border: 0;
+      cursor: pointer;
+    }
+
+    .app {
+      width: min(1180px, calc(100% - 28px));
+      margin: 0 auto;
+      padding: 22px 0 36px;
+    }
+
+    .topbar {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 18px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .logo {
+      width: 48px;
+      height: 48px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 8px;
+      background: linear-gradient(135deg, var(--green-700), var(--green-500));
+      box-shadow: 0 12px 24px rgba(47, 143, 103, 0.2);
+      flex: 0 0 auto;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.25rem, 3vw, 2rem);
+      letter-spacing: 0;
+      line-height: 1.2;
+      color: var(--green-900);
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .stats {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      min-width: 110px;
+      box-shadow: 0 10px 26px rgba(35, 88, 64, 0.08);
+    }
+
+    .stat span {
+      display: block;
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+
+    .stat strong {
+      color: var(--green-900);
+      font-size: 1.2rem;
+    }
+
+    .progress-wrap {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(35, 88, 64, 0.08);
+    }
+
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      color: var(--green-900);
+      font-weight: 700;
+      font-size: 0.92rem;
+      margin-bottom: 8px;
+    }
+
+    .progress {
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #dbeee3;
+    }
+
+    .progress-bar {
+      width: 0%;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--green-600), var(--yellow));
+      transition: width 0.35s ease;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 230px 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+
+    .mission-nav,
+    .panel,
+    .feedback,
+    .badge-board {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .mission-nav {
+      position: sticky;
+      top: 14px;
+      padding: 12px;
+    }
+
+    .nav-btn {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 34px 1fr;
+      gap: 10px;
+      align-items: center;
+      text-align: left;
+      color: var(--ink);
+      background: transparent;
+      border-radius: var(--radius);
+      padding: 10px;
+      margin-bottom: 6px;
+    }
+
+    .nav-btn:last-child {
+      margin-bottom: 0;
+    }
+
+    .nav-btn:hover,
+    .nav-btn.active {
+      background: var(--green-100);
+    }
+
+    .nav-btn.locked {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .nav-no {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 8px;
+      color: var(--green-900);
+      background: #dff3e8;
+      font-weight: 800;
+    }
+
+    .nav-btn.done .nav-no {
+      color: white;
+      background: var(--green-600);
+    }
+
+    .nav-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      line-height: 1.25;
+    }
+
+    .nav-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .panel {
+      overflow: hidden;
+    }
+
+    .hero {
+      padding: 24px;
+      background:
+        linear-gradient(135deg, rgba(232, 247, 238, 0.96), rgba(255, 253, 245, 0.92)),
+        repeating-linear-gradient(45deg, rgba(47, 143, 103, 0.08) 0 1px, transparent 1px 14px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--green-700);
+      font-weight: 800;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+
+    .hero h2 {
+      margin: 0;
+      font-size: clamp(1.55rem, 3.2vw, 2.5rem);
+      color: var(--green-900);
+      letter-spacing: 0;
+      line-height: 1.16;
+    }
+
+    .hero p {
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.75;
+      max-width: 760px;
+    }
+
+    .stage {
+      padding: 22px;
+    }
+
+    .mission {
+      display: none;
+    }
+
+    .mission.active {
+      display: block;
+      animation: rise 0.28s ease;
+    }
+
+    @keyframes rise {
+      from {
+        transform: translateY(8px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .mission-head {
+      display: flex;
+      justify-content: space-between;
+      gap: 16px;
+      align-items: flex-start;
+      margin-bottom: 18px;
+    }
+
+    .mission h3 {
+      margin: 0;
+      font-size: clamp(1.25rem, 2.8vw, 1.65rem);
+      color: var(--green-900);
+      letter-spacing: 0;
+    }
+
+    .mission-note {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--green-900);
+      background: var(--green-100);
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 16px;
+      min-width: 0;
+    }
+
+    .card h4 {
+      margin: 0 0 12px;
+      color: var(--green-900);
+      font-size: 1rem;
+    }
+
+    .draggable-list,
+    .drop-list,
+    .choice-grid {
+      display: grid;
+      gap: 10px;
+    }
+
+    .token,
+    .dropzone,
+    .choice,
+    .sort-item,
+    .srl-card {
+      min-height: 48px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      background: var(--mint);
+      padding: 12px;
+      color: var(--ink);
+      line-height: 1.45;
+    }
+
+    .token,
+    .sort-item,
+    .srl-card {
+      cursor: grab;
+      user-select: none;
+      font-weight: 800;
+      box-shadow: 0 8px 18px rgba(35, 88, 64, 0.08);
+    }
+
+    .token.selected,
+    .sort-item.selected,
+    .srl-card.selected {
+      border-color: var(--green-600);
+      background: #dff8e9;
+      outline: 3px solid rgba(66, 184, 131, 0.22);
+    }
+
+    .token.used,
+    .srl-card.used {
+      opacity: 0.45;
+      pointer-events: none;
+    }
+
+    .token small,
+    .sort-item small {
+      display: block;
+      color: var(--muted);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .dropzone {
+      justify-content: space-between;
+      min-height: 70px;
+      background: #fbfefc;
+    }
+
+    .dropzone.over {
+      border-color: var(--green-600);
+      background: var(--green-100);
+    }
+
+    .dropzone.correct {
+      border-color: var(--green-600);
+      background: #e5f8ed;
+    }
+
+    .dropzone.wrong {
+      border-color: var(--rose);
+      background: #fff1f2;
+    }
+
+    .drop-label {
+      font-weight: 800;
+      color: var(--green-900);
+    }
+
+    .drop-value {
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .assigned {
+      color: white;
+      background: var(--green-600);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .primary,
+    .secondary,
+    .ghost {
+      min-height: 42px;
+      border-radius: var(--radius);
+      padding: 10px 15px;
+      font-weight: 900;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .primary {
+      color: white;
+      background: var(--green-700);
+    }
+
+    .primary:hover {
+      background: var(--green-900);
+    }
+
+    .secondary {
+      color: var(--green-900);
+      background: var(--green-100);
+      border: 1px solid var(--line);
+    }
+
+    .ghost {
+      color: var(--green-700);
+      background: transparent;
+      border: 1px solid var(--line);
+    }
+
+    .primary:disabled,
+    .secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cycle-board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }
+
+    .cycle-slot {
+      min-height: 130px;
+      display: grid;
+      align-content: start;
+      gap: 10px;
+      position: relative;
+    }
+
+    .cycle-slot::after {
+      content: "→";
+      position: absolute;
+      right: -14px;
+      top: 48%;
+      color: var(--green-600);
+      font-size: 1.4rem;
+      font-weight: 900;
+    }
+
+    .cycle-slot:last-child::after {
+      content: "↺";
+      right: 8px;
+      top: auto;
+      bottom: 8px;
+    }
+
+    .slot-label {
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 800;
+    }
+
+    .sort-item {
+      justify-content: center;
+      min-height: 76px;
+      text-align: center;
+    }
+
+    .scenario {
+      display: grid;
+      gap: 10px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      margin-top: 14px;
+    }
+
+    .scenario:first-child {
+      border-top: 0;
+      padding-top: 0;
+      margin-top: 0;
+    }
+
+    .scenario p {
+      margin: 0;
+      line-height: 1.7;
+      font-weight: 700;
+    }
+
+    .choice-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .choice {
+      justify-content: center;
+      min-height: 46px;
+      font-weight: 900;
+      background: #fff;
+    }
+
+    .choice:hover,
+    .choice.selected {
+      color: var(--green-900);
+      border-color: var(--green-600);
+      background: var(--green-100);
+    }
+
+    .choice.correct {
+      color: white;
+      background: var(--green-600);
+      border-color: var(--green-600);
+    }
+
+    .choice.wrong {
+      color: white;
+      background: var(--rose);
+      border-color: var(--rose);
+    }
+
+    .quiz-options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      width: 100%;
+      min-height: 48px;
+      text-align: left;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
+      line-height: 1.45;
+    }
+
+    .option:hover,
+    .option.selected {
+      border-color: var(--green-600);
+      background: var(--green-100);
+    }
+
+    .columns {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .bucket {
+      min-height: 250px;
+      background: #fbfefc;
+      border: 2px dashed #bedccc;
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .bucket.over {
+      background: var(--green-100);
+      border-color: var(--green-600);
+    }
+
+    .bucket h4 {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 12px;
+      color: var(--green-900);
+      font-size: 1.1rem;
+    }
+
+    .bucket h4 span {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .bucket-items {
+      display: grid;
+      gap: 10px;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-left: 6px solid var(--green-600);
+      box-shadow: 0 10px 26px rgba(35, 88, 64, 0.08);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback.good {
+      background: #effaf4;
+    }
+
+    .feedback.warn {
+      background: #fff7dc;
+      border-left-color: var(--yellow);
+    }
+
+    .feedback.bad {
+      background: #fff1f2;
+      border-left-color: var(--rose);
+    }
+
+    .feedback strong {
+      display: block;
+      margin-bottom: 4px;
+      color: var(--green-900);
+    }
+
+    .badge-board {
+      margin-top: 16px;
+      padding: 16px;
+    }
+
+    .badge-board h3 {
+      margin: 0 0 12px;
+      color: var(--green-900);
+      font-size: 1.08rem;
+    }
+
+    .badges {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .badge {
+      min-height: 76px;
+      display: grid;
+      place-items: center;
+      text-align: center;
+      gap: 3px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: #f8fbf9;
+      color: #789087;
+      padding: 8px;
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+
+    .badge strong {
+      font-size: 1.45rem;
+      line-height: 1;
+      filter: grayscale(1);
+      opacity: 0.45;
+    }
+
+    .badge.earned {
+      color: var(--green-900);
+      background: linear-gradient(180deg, #eaf9ef, #fffdf5);
+      border-color: #a8d9bd;
+    }
+
+    .badge.earned strong {
+      filter: none;
+      opacity: 1;
+    }
+
+    .quiz-card {
+      display: grid;
+      gap: 14px;
+    }
+
+    .quiz-number {
+      color: var(--green-700);
+      font-weight: 900;
+    }
+
+    .quiz-question {
+      margin: 0;
+      color: var(--green-900);
+      font-size: 1.14rem;
+      font-weight: 900;
+      line-height: 1.55;
+    }
+
+    .result {
+      text-align: center;
+      padding: 22px;
+      background: linear-gradient(180deg, #effaf4, #fff);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+
+    .score-big {
+      font-size: clamp(3rem, 10vw, 5.4rem);
+      line-height: 1;
+      margin: 6px 0;
+      color: var(--green-700);
+      font-weight: 1000;
+    }
+
+    .level {
+      display: inline-flex;
+      color: var(--green-900);
+      background: #fff5c7;
+      border: 1px solid #edd675;
+      border-radius: 999px;
+      padding: 8px 14px;
+      font-weight: 1000;
+      margin-bottom: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    @media (max-width: 920px) {
+      .topbar,
+      .layout,
+      .grid-2,
+      .columns {
+        grid-template-columns: 1fr;
+      }
+
+      .mission-nav {
+        position: static;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+      }
+
+      .nav-btn {
+        margin-bottom: 0;
+      }
+
+      .stats {
+        justify-content: stretch;
+      }
+
+      .stat {
+        flex: 1 1 130px;
+      }
+
+      .cycle-board,
+      .choice-grid,
+      .badges {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cycle-slot::after {
+        display: none;
+      }
+    }
+
+    @media (max-width: 560px) {
+      .app {
+        width: min(100% - 18px, 1180px);
+        padding-top: 12px;
+      }
+
+      .brand {
+        align-items: flex-start;
+      }
+
+      .logo {
+        width: 42px;
+        height: 42px;
+      }
+
+      .mission-nav,
+      .choice-grid,
+      .badges,
+      .cycle-board {
+        grid-template-columns: 1fr;
+      }
+
+      .hero,
+      .stage {
+        padding: 16px;
+      }
+
+      .mission-head {
+        display: grid;
+      }
+
+      .btn-row > button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">
+          <svg width="27" height="27" viewBox="0 0 24 24" fill="none">
+            <path d="M4 19V5.8c0-.9.7-1.6 1.6-1.6H20v14.2H5.6c-.9 0-1.6.7-1.6 1.6Z" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+            <path d="M8 8h8M8 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <h1>科技輔助自主學習｜自主學習闖關任務</h1>
+          <p>先闖關理解概念，再完成 100 分評量。</p>
+        </div>
+      </div>
+      <div class="stats" aria-label="學習狀態">
+        <div class="stat"><span>目前積分</span><strong id="points">0</strong></div>
+        <div class="stat"><span>完成關卡</span><strong id="completedCount">0/5</strong></div>
+        <div class="stat"><span>評量成績</span><strong id="quizScore">--</strong></div>
+      </div>
+    </header>
+
+    <section class="progress-wrap" aria-label="進度">
+      <div class="progress-meta">
+        <span id="progressText">任務進度 0%</span>
+        <span id="currentLabel">第 1 關</span>
+      </div>
+      <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+    </section>
+
+    <div class="layout">
+      <nav class="mission-nav" aria-label="關卡導覽" id="missionNav"></nav>
+
+      <section class="panel">
+        <div class="hero">
+          <div class="eyebrow">自主學習闖關任務</div>
+          <h2 id="heroTitle">從「我會負責我的學習」開始</h2>
+          <p id="heroText">透過配對、排序、情境判斷與分類，理解自主學習的權責、循環歷程、能力內涵與相關概念。</p>
+        </div>
+
+        <div class="stage">
+          <section class="mission active" id="mission-1" data-index="1">
+            <div class="mission-head">
+              <div>
+                <h3>第一關：我是學習的主人</h3>
+                <p class="mission-note">自主學習的核心理念是「學習者是學習的主人」，學習者擁有學習的權利，也要管理並負責自己的學習。</p>
+              </div>
+              <span class="pill">拖曳配對</span>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <h4>權責卡</h4>
+                <div class="draggable-list">
+                  <div class="token" draggable="true" data-kind="match1" data-value="權">權<small>我可以決定與選擇</small></div>
+                  <div class="token" draggable="true" data-kind="match1" data-value="責">責<small>我要監控與調整</small></div>
+                </div>
+              </div>
+              <div class="card">
+                <h4>學習任務</h4>
+                <div class="drop-list" id="match1Zones">
+                  <div class="dropzone" data-kind="match1" data-answer="權"><div><div class="drop-label">學什麼</div><div class="drop-value">定標</div></div><span class="assigned">待配對</span></div>
+                  <div class="dropzone" data-kind="match1" data-answer="權"><div><div class="drop-label">怎樣學</div><div class="drop-value">擇策</div></div><span class="assigned">待配對</span></div>
+                  <div class="dropzone" data-kind="match1" data-answer="責"><div><div class="drop-label">學到嗎</div><div class="drop-value">監評</div></div><span class="assigned">待配對</span></div>
+                  <div class="dropzone" data-kind="match1" data-answer="責"><div><div class="drop-label">學不好</div><div class="drop-value">調節</div></div><span class="assigned">待配對</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="primary" id="checkMission1">檢查答案</button>
+              <button class="ghost" id="resetMission1">重新配對</button>
+            </div>
+            <div class="feedback" id="feedback1"></div>
+          </section>
+
+          <section class="mission" id="mission-2" data-index="2">
+            <div class="mission-head">
+              <div>
+                <h3>第二關：自主學習循環</h3>
+                <p class="mission-note">自主學習不是一次完成，而是定標、擇策、監評、調節的循環歷程。</p>
+              </div>
+              <span class="pill">排序遊戲</span>
+            </div>
+            <div class="card">
+              <h4>排列正確循環</h4>
+              <div class="cycle-board" id="cycleBoard">
+                <div class="cycle-slot dropzone" data-kind="sort" data-slot="0"><span class="slot-label">第 1 步</span></div>
+                <div class="cycle-slot dropzone" data-kind="sort" data-slot="1"><span class="slot-label">第 2 步</span></div>
+                <div class="cycle-slot dropzone" data-kind="sort" data-slot="2"><span class="slot-label">第 3 步</span></div>
+                <div class="cycle-slot dropzone" data-kind="sort" data-slot="3"><span class="slot-label">第 4 步</span></div>
+              </div>
+            </div>
+            <div class="card" style="margin-top: 14px;">
+              <h4>步驟卡</h4>
+              <div class="draggable-list" id="sortSource">
+                <div class="sort-item" draggable="true" data-kind="sort" data-value="監評">監評<small>看看學得如何</small></div>
+                <div class="sort-item" draggable="true" data-kind="sort" data-value="定標">定標<small>決定學習目標</small></div>
+                <div class="sort-item" draggable="true" data-kind="sort" data-value="調節">調節<small>修正方法再出發</small></div>
+                <div class="sort-item" draggable="true" data-kind="sort" data-value="擇策">擇策<small>選擇學習策略</small></div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="primary" id="checkMission2">檢查循環</button>
+              <button class="ghost" id="resetMission2">重新排序</button>
+            </div>
+            <div class="feedback" id="feedback2"></div>
+          </section>
+
+          <section class="mission" id="mission-3" data-index="3">
+            <div class="mission-head">
+              <div>
+                <h3>第三關：知、理、評、強</h3>
+                <p class="mission-note">自主學習包含自知、自理、自評、自強四個重要能力。</p>
+              </div>
+              <span class="pill">情境分類</span>
+            </div>
+            <div class="card" id="scenarioBox"></div>
+            <div class="btn-row">
+              <button class="primary" id="checkMission3">檢查分類</button>
+              <button class="ghost" id="resetMission3">重新選擇</button>
+            </div>
+            <div class="feedback" id="feedback3"></div>
+          </section>
+
+          <section class="mission" id="mission-4" data-index="4">
+            <div class="mission-head">
+              <div>
+                <h3>第四關：三種調節學習</h3>
+                <p class="mission-note">辨別自我調節、共同調節與社會共享調節，能幫助教師安排不同層次的支持。</p>
+              </div>
+              <span class="pill">選擇題＋情境判斷</span>
+            </div>
+            <div class="card" id="regulationBox"></div>
+            <div class="btn-row">
+              <button class="primary" id="checkMission4">檢查判斷</button>
+              <button class="ghost" id="resetMission4">重新作答</button>
+            </div>
+            <div class="feedback" id="feedback4"></div>
+          </section>
+
+          <section class="mission" id="mission-5" data-index="5">
+            <div class="mission-head">
+              <div>
+                <h3>第五關：SRL 與 SDL 大挑戰</h3>
+                <p class="mission-note">SRL 常見於中小學與學校情境，教師仍扮演指導角色；SDL 常見於成人教育，學習者主導程度更高。</p>
+              </div>
+              <span class="pill">左右分類</span>
+            </div>
+            <div class="grid-2">
+              <div class="card">
+                <h4>敘述卡</h4>
+                <div class="draggable-list" id="srlSource"></div>
+              </div>
+              <div class="columns">
+                <div class="bucket" data-kind="srl" data-bucket="SRL">
+                  <h4>SRL <span>自主學習</span></h4>
+                  <div class="bucket-items"></div>
+                </div>
+                <div class="bucket" data-kind="srl" data-bucket="SDL">
+                  <h4>SDL <span>自我導向學習</span></h4>
+                  <div class="bucket-items"></div>
+                </div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="primary" id="checkMission5">檢查分類</button>
+              <button class="ghost" id="resetMission5">重新分類</button>
+            </div>
+            <div class="feedback" id="feedback5"></div>
+          </section>
+
+          <section class="mission" id="mission-6" data-index="6">
+            <div class="mission-head">
+              <div>
+                <h3>最後評量：自主學習 100 分挑戰</h3>
+                <p class="mission-note">共 10 題，每題 10 分。完成後會顯示分數、等級與下一步建議。</p>
+              </div>
+              <span class="pill">10 題選擇題</span>
+            </div>
+            <div class="card quiz-card" id="quizBox"></div>
+            <div class="btn-row">
+              <button class="secondary" id="prevQuiz">上一題</button>
+              <button class="primary" id="nextQuiz">下一題</button>
+              <button class="primary hidden" id="submitQuiz">送出評量</button>
+              <button class="ghost hidden" id="retryQuiz">重新評量</button>
+            </div>
+            <div class="feedback" id="quizFeedback"></div>
+          </section>
+
+          <section class="badge-board">
+            <h3>完成徽章</h3>
+            <div class="badges" id="badges"></div>
+          </section>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    const missions = [
+      { id: 1, title: "我是學習的主人", sub: "權責概念", hero: "從「我會負責我的學習」開始" },
+      { id: 2, title: "自主學習循環", sub: "定標到調節", hero: "看見自主學習的循環歷程" },
+      { id: 3, title: "知、理、評、強", sub: "四項能力", hero: "把能力放回真實學習情境" },
+      { id: 4, title: "三種調節學習", sub: "SRL / Co / SSRL", hero: "判斷不同層次的學習調節" },
+      { id: 5, title: "SRL 與 SDL 大挑戰", sub: "概念比較", hero: "分清學校情境與成人教育脈絡" },
+      { id: 6, title: "最後評量", sub: "100 分挑戰", hero: "用評量確認你的自主學習理解" }
+    ];
+
+    const state = {
+      current: 1,
+      points: 0,
+      completed: new Set(),
+      selected: null,
+      quizIndex: 0,
+      quizAnswers: Array(10).fill(null)
+    };
+
+    const scenarioData = [
+      { text: "小安發現自己讀自然課本時，常常看完卻說不出重點。", answer: "自知", note: "知道自己的學習狀態，就是自知。" },
+      { text: "小華把閱讀任務分成三天完成，並安排每天 20 分鐘練習。", answer: "自理", note: "管理目標、時間與策略，就是自理。" },
+      { text: "小組完成報告後，依照檢核表確認資料是否清楚、證據是否足夠。", answer: "自評", note: "監控與評價學習結果，就是自評。" },
+      { text: "小美發現這次方法效果不好，改用心智圖整理，下次表現更進步。", answer: "自強", note: "調整方法，追求個人最佳表現，就是自強。" }
+    ];
+
+    const regulationData = [
+      {
+        text: "小組一起訂定任務目標、討論分工、共同檢查成果。",
+        options: ["自我調節", "共同調節", "社會共享調節"],
+        answer: "社會共享調節"
+      },
+      {
+        text: "學生自己發現注意力下降，主動改成番茄鐘方式完成閱讀。",
+        options: ["自我調節", "共同調節", "社會共享調節"],
+        answer: "自我調節"
+      },
+      {
+        text: "同儕小老師提醒同組同學先看題目關鍵字，再回文本找線索。",
+        options: ["自我調節", "共同調節", "社會共享調節"],
+        answer: "共同調節"
+      }
+    ];
+
+    const srlItems = [
+      { text: "主要研究對象是中小學生", answer: "SRL" },
+      { text: "源自成人教育", answer: "SDL" },
+      { text: "教師擔任指導角色", answer: "SRL" },
+      { text: "學習者自己定義任務", answer: "SDL" },
+      { text: "教師與學生共同承擔學習責任", answer: "SRL" },
+      { text: "主要由學習者自己承擔責任", answer: "SDL" }
+    ];
+
+    const quizData = [
+      {
+        q: "自主學習最核心的理念是什麼？",
+        options: ["學習者是學習的主人", "老師完全不介入", "只要使用科技工具就會成功", "只重視最後分數"],
+        answer: 0
+      },
+      {
+        q: "「學什麼」最接近自主學習循環中的哪一項？",
+        options: ["定標", "擇策", "監評", "調節"],
+        answer: 0
+      },
+      {
+        q: "「怎樣學」最接近哪一個步驟？",
+        options: ["定標", "擇策", "監評", "調節"],
+        answer: 1
+      },
+      {
+        q: "自主學習循環的合理順序是？",
+        options: ["定標 → 擇策 → 監評 → 調節", "擇策 → 調節 → 定標 → 監評", "監評 → 定標 → 調節 → 擇策", "調節 → 監評 → 擇策 → 定標"],
+        answer: 0
+      },
+      {
+        q: "知道自己的學習狀態，屬於哪一種能力？",
+        options: ["自知", "自理", "自評", "自強"],
+        answer: 0
+      },
+      {
+        q: "管理目標、時間與策略，屬於哪一種能力？",
+        options: ["自知", "自理", "自評", "自強"],
+        answer: 1
+      },
+      {
+        q: "依照檢核表判斷成果品質，最接近哪一種能力？",
+        options: ["自知", "自理", "自評", "自強"],
+        answer: 2
+      },
+      {
+        q: "能力較高者協助能力較低者調節學習，稱為什麼？",
+        options: ["自我調節", "共同調節", "社會共享調節", "自我導向學習"],
+        answer: 1
+      },
+      {
+        q: "小組透過共同目標、討論、監控與評估來調節學習，屬於哪一種？",
+        options: ["自我調節", "共同調節", "社會共享調節", "個人最佳"],
+        answer: 2
+      },
+      {
+        q: "關於 SRL 與 SDL，下列何者較正確？",
+        options: ["SRL 常見於中小學情境，SDL 較常見於成人教育", "SRL 完全不需要教師，SDL 一定由教師主導", "SRL 與 SDL 沒有差異", "SDL 只適合國小低年級"],
+        answer: 0
+      }
+    ];
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function init() {
+      renderNav();
+      renderBadges();
+      renderScenarios();
+      renderRegulation();
+      renderSrlItems();
+      renderQuiz();
+      bindDragAndDrop();
+      bindEvents();
+      updateUI();
+    }
+
+    function renderNav() {
+      el("missionNav").innerHTML = missions.map(m => `
+        <button class="nav-btn ${m.id === 1 ? "active" : ""}" data-nav="${m.id}">
+          <span class="nav-no">${m.id === 6 ? "測" : m.id}</span>
+          <span><span class="nav-title">${m.title}</span><span class="nav-sub">${m.sub}</span></span>
+        </button>
+      `).join("");
+    }
+
+    function renderBadges() {
+      const labels = ["主人", "循環", "知理評強", "調節", "SRL/SDL", "評量"];
+      el("badges").innerHTML = labels.map((label, i) => `
+        <div class="badge" data-badge="${i + 1}"><strong>${i === 5 ? "★" : "✓"}</strong><span>${label}</span></div>
+      `).join("");
+    }
+
+    function renderScenarios() {
+      el("scenarioBox").innerHTML = scenarioData.map((item, i) => `
+        <div class="scenario" data-scenario="${i}">
+          <p>${i + 1}. ${item.text}</p>
+          <div class="choice-grid">
+            ${["自知", "自理", "自評", "自強"].map(choice => `<button class="choice" data-scenario-choice="${i}" data-value="${choice}">${choice}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderRegulation() {
+      el("regulationBox").innerHTML = regulationData.map((item, i) => `
+        <div class="scenario" data-regulation="${i}">
+          <p>${i + 1}. ${item.text}</p>
+          <div class="choice-grid">
+            ${item.options.map(choice => `<button class="choice" data-regulation-choice="${i}" data-value="${choice}">${choice}</button>`).join("")}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSrlItems() {
+      el("srlSource").innerHTML = srlItems.map((item, i) => `
+        <div class="srl-card" draggable="true" data-kind="srl" data-value="${i}" data-answer="${item.answer}">${item.text}</div>
+      `).join("");
+    }
+
+    function bindEvents() {
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.dataset.nav);
+          if (canOpen(target)) goTo(target);
+        });
+      });
+
+      el("checkMission1").addEventListener("click", checkMission1);
+      el("resetMission1").addEventListener("click", resetMission1);
+      el("checkMission2").addEventListener("click", checkMission2);
+      el("resetMission2").addEventListener("click", resetMission2);
+      el("checkMission3").addEventListener("click", checkMission3);
+      el("resetMission3").addEventListener("click", resetMission3);
+      el("checkMission4").addEventListener("click", checkMission4);
+      el("resetMission4").addEventListener("click", resetMission4);
+      el("checkMission5").addEventListener("click", checkMission5);
+      el("resetMission5").addEventListener("click", resetMission5);
+      el("prevQuiz").addEventListener("click", prevQuiz);
+      el("nextQuiz").addEventListener("click", nextQuiz);
+      el("submitQuiz").addEventListener("click", submitQuiz);
+      el("retryQuiz").addEventListener("click", retryQuiz);
+
+      document.addEventListener("click", event => {
+        const choice = event.target.closest(".choice");
+        if (!choice) return;
+        const group = choice.dataset.scenarioChoice ?? choice.dataset.regulationChoice;
+        const attr = choice.dataset.scenarioChoice !== undefined ? "scenarioChoice" : "regulationChoice";
+        document.querySelectorAll(`[data-${camelToKebab(attr)}="${group}"]`).forEach(btn => btn.classList.remove("selected", "correct", "wrong"));
+        choice.classList.add("selected");
+      });
+    }
+
+    function camelToKebab(value) {
+      return value.replace(/[A-Z]/g, match => "-" + match.toLowerCase());
+    }
+
+    function canOpen(target) {
+      if (target === 1) return true;
+      if (target === 6) return state.completed.size >= 5;
+      return state.completed.has(target - 1) || state.completed.has(target);
+    }
+
+    function goTo(id) {
+      state.current = id;
+      document.querySelectorAll(".mission").forEach(section => section.classList.toggle("active", Number(section.dataset.index) === id));
+      updateUI();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function updateUI() {
+      el("points").textContent = state.points;
+      el("completedCount").textContent = `${Math.min(state.completed.size, 5)}/5`;
+      const progress = Math.round((state.completed.size / 6) * 100);
+      el("progressBar").style.width = `${progress}%`;
+      el("progressText").textContent = `任務進度 ${progress}%`;
+      el("currentLabel").textContent = state.current === 6 ? "最後評量" : `第 ${state.current} 關`;
+      const mission = missions.find(item => item.id === state.current);
+      el("heroTitle").textContent = mission.hero;
+      el("heroText").textContent = state.current === 6
+        ? "完成評量後，系統會依分數給予學習等級與建議。"
+        : "透過配對、排序、情境判斷與分類，理解自主學習的權責、循環歷程、能力內涵與相關概念。";
+
+      document.querySelectorAll("[data-nav]").forEach(btn => {
+        const id = Number(btn.dataset.nav);
+        btn.classList.toggle("active", id === state.current);
+        btn.classList.toggle("done", state.completed.has(id));
+        btn.classList.toggle("locked", !canOpen(id));
+      });
+      document.querySelectorAll("[data-badge]").forEach(badge => {
+        badge.classList.toggle("earned", state.completed.has(Number(badge.dataset.badge)));
+      });
+    }
+
+    function award(id, points, message) {
+      if (!state.completed.has(id)) {
+        state.completed.add(id);
+        state.points += points;
+      }
+      showFeedback(id === 6 ? "quizFeedback" : `feedback${id}`, "good", "任務完成", message);
+      updateUI();
+      setTimeout(() => {
+        if (id < 5) goTo(id + 1);
+        else if (id === 5) goTo(6);
+      }, 900);
+    }
+
+    function showFeedback(id, type, title, text) {
+      const box = el(id);
+      box.className = `feedback show ${type}`;
+      box.innerHTML = `<strong>${title}</strong>${text}`;
+    }
+
+    function clearFeedback(id) {
+      const box = el(id);
+      box.className = "feedback";
+      box.innerHTML = "";
+    }
+
+    function bindDragAndDrop() {
+      document.addEventListener("dragstart", event => {
+        const item = event.target.closest("[draggable='true']");
+        if (!item) return;
+        event.dataTransfer.setData("text/plain", JSON.stringify({
+          kind: item.dataset.kind,
+          value: item.dataset.value,
+          text: item.textContent.trim()
+        }));
+        state.selected = item;
+      });
+
+      document.addEventListener("dragover", event => {
+        const zone = event.target.closest(".dropzone, .bucket");
+        if (!zone) return;
+        event.preventDefault();
+        zone.classList.add("over");
+      });
+
+      document.addEventListener("dragleave", event => {
+        const zone = event.target.closest(".dropzone, .bucket");
+        if (zone) zone.classList.remove("over");
+      });
+
+      document.addEventListener("drop", event => {
+        const zone = event.target.closest(".dropzone, .bucket");
+        if (!zone) return;
+        event.preventDefault();
+        zone.classList.remove("over");
+        handleDrop(zone);
+      });
+
+      document.addEventListener("click", event => {
+        const item = event.target.closest(".token, .sort-item, .srl-card");
+        const zone = event.target.closest(".dropzone, .bucket");
+        if (item && !item.classList.contains("used")) {
+          if (state.selected) state.selected.classList.remove("selected");
+          state.selected = item;
+          item.classList.add("selected");
+          return;
+        }
+        if (zone && state.selected) handleDrop(zone);
+      });
+    }
+
+    function handleDrop(zone) {
+      const item = state.selected;
+      if (!item) return;
+      if (zone.dataset.kind && item.dataset.kind !== zone.dataset.kind) return;
+
+      if (item.dataset.kind === "match1") {
+        zone.dataset.value = item.dataset.value;
+        zone.querySelector(".assigned").textContent = item.dataset.value;
+      }
+
+      if (item.dataset.kind === "sort") {
+        if (!zone.classList.contains("cycle-slot")) return;
+        const existing = zone.querySelector(".sort-item");
+        if (existing) el("sortSource").appendChild(existing);
+        zone.appendChild(item);
+      }
+
+      if (item.dataset.kind === "srl") {
+        if (!zone.classList.contains("bucket")) return;
+        zone.querySelector(".bucket-items").appendChild(item);
+      }
+
+      item.classList.remove("selected");
+      state.selected = null;
+    }
+
+    function checkMission1() {
+      const zones = [...document.querySelectorAll("#match1Zones .dropzone")];
+      const complete = zones.every(zone => zone.dataset.value);
+      const correct = zones.every(zone => zone.dataset.value === zone.dataset.answer);
+      zones.forEach(zone => {
+        zone.classList.toggle("correct", zone.dataset.value === zone.dataset.answer);
+        zone.classList.toggle("wrong", zone.dataset.value && zone.dataset.value !== zone.dataset.answer);
+      });
+      if (!complete) return showFeedback("feedback1", "warn", "還差一點", "請把「權」與「責」都配到學習任務上。");
+      if (!correct) return showFeedback("feedback1", "bad", "再想一下", "「權」連到定標、擇策；「責」連到監評、調節。");
+      award(1, 20, "你已掌握自主學習的權責概念！");
+    }
+
+    function resetMission1() {
+      document.querySelectorAll("#match1Zones .dropzone").forEach(zone => {
+        delete zone.dataset.value;
+        zone.classList.remove("correct", "wrong");
+        zone.querySelector(".assigned").textContent = "待配對";
+      });
+      clearFeedback("feedback1");
+    }
+
+    function checkMission2() {
+      const answer = ["定標", "擇策", "監評", "調節"];
+      const slots = [...document.querySelectorAll(".cycle-slot")];
+      const values = slots.map(slot => slot.querySelector(".sort-item")?.dataset.value || "");
+      if (values.some(value => !value)) return showFeedback("feedback2", "warn", "還差一點", "請把四個步驟都放進循環位置。");
+      const correct = values.every((value, i) => value === answer[i]);
+      slots.forEach((slot, i) => {
+        slot.classList.toggle("correct", values[i] === answer[i]);
+        slot.classList.toggle("wrong", values[i] && values[i] !== answer[i]);
+      });
+      if (!correct) return showFeedback("feedback2", "bad", "再想一下", "想想看，學習前要先做什麼？學習後要如何修正？");
+      award(2, 20, "你已排出定標、擇策、監評、調節的自主學習循環！");
+    }
+
+    function resetMission2() {
+      document.querySelectorAll(".cycle-slot .sort-item").forEach(item => el("sortSource").appendChild(item));
+      document.querySelectorAll(".cycle-slot").forEach(slot => slot.classList.remove("correct", "wrong"));
+      clearFeedback("feedback2");
+    }
+
+    function checkMission3() {
+      let correct = 0;
+      scenarioData.forEach((item, i) => {
+        const selected = document.querySelector(`[data-scenario-choice="${i}"].selected`);
+        document.querySelectorAll(`[data-scenario-choice="${i}"]`).forEach(btn => {
+          btn.classList.remove("correct", "wrong");
+          if (btn.dataset.value === item.answer && selected) btn.classList.add("correct");
+        });
+        if (selected?.dataset.value === item.answer) correct += 1;
+        else if (selected) selected.classList.add("wrong");
+      });
+      if (correct < scenarioData.length) return showFeedback("feedback3", "warn", "再檢查一次", `目前答對 ${correct}/${scenarioData.length}。把「知道狀態、管理方法、評估成果、調整進步」分清楚。`);
+      award(3, 20, "你已能判斷自知、自理、自評與自強的學習情境！");
+    }
+
+    function resetMission3() {
+      document.querySelectorAll("[data-scenario-choice]").forEach(btn => btn.classList.remove("selected", "correct", "wrong"));
+      clearFeedback("feedback3");
+    }
+
+    function checkMission4() {
+      let correct = 0;
+      regulationData.forEach((item, i) => {
+        const selected = document.querySelector(`[data-regulation-choice="${i}"].selected`);
+        document.querySelectorAll(`[data-regulation-choice="${i}"]`).forEach(btn => {
+          btn.classList.remove("correct", "wrong");
+          if (btn.dataset.value === item.answer && selected) btn.classList.add("correct");
+        });
+        if (selected?.dataset.value === item.answer) correct += 1;
+        else if (selected) selected.classList.add("wrong");
+      });
+      if (correct < regulationData.length) return showFeedback("feedback4", "warn", "再判斷一次", `目前答對 ${correct}/${regulationData.length}。個人調整是自我調節，高手協助是共同調節，小組共同目標與監控是社會共享調節。`);
+      award(4, 20, "你已能辨別三種調節學習！");
+    }
+
+    function resetMission4() {
+      document.querySelectorAll("[data-regulation-choice]").forEach(btn => btn.classList.remove("selected", "correct", "wrong"));
+      clearFeedback("feedback4");
+    }
+
+    function checkMission5() {
+      const placed = [...document.querySelectorAll(".bucket .srl-card")];
+      if (placed.length < srlItems.length) return showFeedback("feedback5", "warn", "還差一點", "請把所有敘述都分類到 SRL 或 SDL。");
+      let correct = 0;
+      placed.forEach(card => {
+        const bucket = card.closest(".bucket").dataset.bucket;
+        const isCorrect = bucket === card.dataset.answer;
+        card.classList.toggle("correct", isCorrect);
+        card.style.borderColor = isCorrect ? "#2f8f67" : "#ef767a";
+        card.style.background = isCorrect ? "#e5f8ed" : "#fff1f2";
+        if (isCorrect) correct += 1;
+      });
+      if (correct < srlItems.length) return showFeedback("feedback5", "bad", "再整理一次", `目前答對 ${correct}/${srlItems.length}。SRL 偏學校情境與教師引導，SDL 偏成人教育與高度自我主導。`);
+      award(5, 20, "你已完成 SRL 與 SDL 大挑戰，可以進入最後評量！");
+    }
+
+    function resetMission5() {
+      renderSrlItems();
+      clearFeedback("feedback5");
+    }
+
+    function renderQuiz() {
+      const item = quizData[state.quizIndex];
+      const selected = state.quizAnswers[state.quizIndex];
+      el("quizBox").innerHTML = `
+        <div class="quiz-number">第 ${state.quizIndex + 1} 題 / 共 ${quizData.length} 題</div>
+        <p class="quiz-question">${item.q}</p>
+        <div class="quiz-options">
+          ${item.options.map((option, i) => `<button class="option ${selected === i ? "selected" : ""}" data-quiz-option="${i}">${String.fromCharCode(65 + i)}. ${option}</button>`).join("")}
+        </div>
+      `;
+      document.querySelectorAll("[data-quiz-option]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.quizAnswers[state.quizIndex] = Number(btn.dataset.quizOption);
+          renderQuiz();
+        });
+      });
+      el("prevQuiz").disabled = state.quizIndex === 0;
+      el("nextQuiz").classList.toggle("hidden", state.quizIndex === quizData.length - 1);
+      el("submitQuiz").classList.toggle("hidden", state.quizIndex !== quizData.length - 1);
+    }
+
+    function prevQuiz() {
+      if (state.quizIndex > 0) {
+        state.quizIndex -= 1;
+        renderQuiz();
+      }
+    }
+
+    function nextQuiz() {
+      if (state.quizAnswers[state.quizIndex] === null) {
+        return showFeedback("quizFeedback", "warn", "先完成本題", "請選擇一個答案後再前往下一題。");
+      }
+      clearFeedback("quizFeedback");
+      if (state.quizIndex < quizData.length - 1) {
+        state.quizIndex += 1;
+        renderQuiz();
+      }
+    }
+
+    function submitQuiz() {
+      if (state.quizAnswers.some(answer => answer === null)) {
+        return showFeedback("quizFeedback", "warn", "還有題目未完成", "請確認 10 題都已作答。");
+      }
+      const correct = quizData.reduce((sum, item, i) => sum + (state.quizAnswers[i] === item.answer ? 1 : 0), 0);
+      const score = correct * 10;
+      let level = "請回到闖關任務再挑戰一次";
+      let advice = "建議重新操作五個任務，特別留意定標、擇策、監評、調節的關係。";
+      if (score >= 90) {
+        level = "自主學習達人";
+        advice = "你已能掌握核心概念，可以嘗試把闖關內容轉化成課堂任務或學習單。";
+      } else if (score >= 70) {
+        level = "自主學習實踐者";
+        advice = "你已具備基本理解，下一步可練習設計學生能自評與調節的活動。";
+      } else if (score >= 60) {
+        level = "自主學習成長中";
+        advice = "你已理解部分概念，建議回看三種調節與 SRL、SDL 的差異。";
+      }
+      el("quizScore").textContent = score;
+      if (!state.completed.has(6)) {
+        state.completed.add(6);
+        state.points += score >= 60 ? 30 : 10;
+      }
+      el("quizBox").innerHTML = `
+        <div class="result">
+          <div>你的評量分數</div>
+          <div class="score-big">${score}</div>
+          <div class="level">${level}</div>
+          <p>${advice}</p>
+        </div>
+      `;
+      el("prevQuiz").classList.add("hidden");
+      el("nextQuiz").classList.add("hidden");
+      el("submitQuiz").classList.add("hidden");
+      el("retryQuiz").classList.remove("hidden");
+      showFeedback("quizFeedback", score >= 60 ? "good" : "warn", "評量完成", `答對 ${correct}/10 題。`);
+      updateUI();
+    }
+
+    function retryQuiz() {
+      state.quizIndex = 0;
+      state.quizAnswers = Array(10).fill(null);
+      el("prevQuiz").classList.remove("hidden");
+      el("retryQuiz").classList.add("hidden");
+      clearFeedback("quizFeedback");
+      renderQuiz();
+    }
+
+    init();
+  </script>
+</body>
+</html>
